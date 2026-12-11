@@ -1,0 +1,14 @@
+services:
+  businessbackup:
+    build: .
+    container_name: businessbackup
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+    volumes:
+      # Database, local backups and restores live here — keep this volume.
+      - ./data:/app/data
+    restart: unless-stopped
