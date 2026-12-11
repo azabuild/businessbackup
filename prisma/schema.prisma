@@ -1,0 +1,94 @@
+// BusinessBackup — SQLite for the MVP.
+// PostgreSQL migration path: see docs/POSTGRES_MIGRATION.md
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  auditLogs    AuditLog[]
+}
+model Destination {
+  id          String      @id @default(cuid())
+  name        String
+  type        String      // LOCAL | S3
+  path        String?
+  endpoint    String?
+  bucket      String?
+  region      String?
+  accessKeyId String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  jobs        BackupJob[]
+}
+model BackupJob {
+  id                String      @id @default(cuid())
+  name              String
+  type              String      // FILE | DATABASE
+  sourcePath        String?
+  dbType            String?     // POSTGRES | MYSQL | SQLITE
+  dbHost            String?
+  dbPort            Int?
+  dbName            String?
+  dbUser            String?
+  scheduleCron      String      @default("0 2 * * *")
+  timezone          String      @default("UTC")
+  destinationId     String?
+  destination       Destination? @relation(fields: [destinationId], references: [id])
+  retentionCount    Int         @default(7)
+  retentionDays     Int         @default(30)
+  encryptionEnabled Boolean     @default(false)
+  enabled           Boolean     @default(true)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  backups           Backup[]
+  logs              BackupLog[]
+  @@index([enabled])
+}
+model Backup {
+  id               String      @id @default(cuid())
+  jobId            String
+  job              BackupJob   @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  status           String      // PENDING | RUNNING | SUCCESS | FAILED | VERIFIED
+  method           String?
+  startedAt        DateTime    @default(now())
+  finishedAt       DateTime?
+  sizeBytes        Int?
+  checksum         String?
+  checksumVerified Boolean     @default(false)
+  filePath         String?
+  destinationName  String?
+  error            String?
+  createdAt        DateTime    @default(now())
+  logs             BackupLog[]
+  @@index([jobId, createdAt])
+}
+model BackupLog {
+  id        String   @id @default(cuid())
+  backupId  String?
+  backup    Backup?  @relation(fields: [backupId], references: [id], onDelete: Cascade)
+  jobId     String?
+  job       BackupJob? @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  level     String   // INFO | WARN | ERROR
+  message   String
+  createdAt DateTime @default(now())
+  @@index([backupId, createdAt])
+}
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  action     String
+  entityType String?
+  entityId   String?
+  detail     String?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+  @@index([createdAt])
+}
