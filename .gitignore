@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+dist/
+.env
+.env.local
+.env*.local
+*.key
+*.pem
+data/
+!data/.gitkeep
+*.db
+*.db-journal
+coverage/
+.DS_Store
+
+tsconfig.tsbuildinfo
