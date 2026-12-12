@@ -13,7 +13,7 @@ export {
 } from "./session";
 
 export async function getSessionUser(): Promise<{ id: string; username: string } | null> {
-  const token = cookies().get(SESSION_COOKIE)?.value;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!token) return null;
   const session = verifySession(token);
   if (!session) return null;
