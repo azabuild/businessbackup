@@ -1,10 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 export default function ThemeToggle() {
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-  }, []);
+  const initialDark = useSyncExternalStore(
+    () => () => {},
+    () => document.documentElement.classList.contains("dark"),
+    () => false,
+  );
+  const [darkOverride, setDark] = useState<boolean | null>(null);
+  const dark = darkOverride ?? initialDark;
   function toggle() {
     const next = !dark;
     setDark(next);
