@@ -22,7 +22,18 @@ export default function SettingsPage() {
     }
   }
   useEffect(() => {
-    load();
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await api<Dest[]>("/api/destinations");
+        if (!cancelled) setDests(data);
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load destinations.");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
   async function create(e: React.FormEvent) {
     e.preventDefault();
