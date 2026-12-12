@@ -45,7 +45,20 @@ export default function JobsPage() {
     }
   }
   useEffect(() => {
-    load();
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await api<Job[]>("/api/jobs");
+        if (!cancelled) setJobs(data);
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load jobs.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function create(e: React.FormEvent) {
