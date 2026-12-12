@@ -33,7 +33,20 @@ export default function BackupsPage() {
     }
   }
   useEffect(() => {
-    load();
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = await api<Backup[]>("/api/backups");
+        if (!cancelled) setBackups(data);
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load backups.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
   async function verify(id: string) {
     setBusy(id);
